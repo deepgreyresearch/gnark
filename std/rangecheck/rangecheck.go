@@ -21,12 +21,16 @@ import (
 var _ = r1cs.NewBuilder
 
 // New returns a new range checker depending on the frontend capabilities.
+//
+// TensorCash fork: the commitment-backed path (frontend.Committer) is
+// deliberately disabled. It adds an implicit public witness variable
+// that changes the Groth16 proof/VK wire format, breaking the C++
+// BLST verifier which expects vanilla Groth16 artifacts.
+// Using plain bit-decomposition produces more constraints but keeps
+// the proof at 192 bytes and the VK gamma_abc count == public inputs.
 func New(api frontend.API) frontend.Rangechecker {
 	if rc, ok := api.(frontend.Rangechecker); ok {
 		return rc
-	}
-	if _, ok := api.(frontend.Committer); ok {
-		return newCommitRangechecker(api)
 	}
 	return plainChecker{api: api}
 }
